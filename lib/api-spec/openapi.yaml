@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Sukoon Edu Village Election System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: elections
+    description: Election lifecycle management
+  - name: categories
+    description: Voting category management
+  - name: candidates
+    description: Candidate management
+  - name: ballot
+    description: Voter ballot submission
+  - name: kiosk
+    description: Kiosk state management
+  - name: admin
+    description: Admin authentication and settings
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +36,762 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Elections ───────────────────────────────────────────────────────────────
+
+  /elections:
+    get:
+      operationId: listElections
+      tags: [elections]
+      summary: List all elections
+      responses:
+        "200":
+          description: List of elections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Election"
+    post:
+      operationId: createElection
+      tags: [elections]
+      summary: Create a new election
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ElectionInput"
+      responses:
+        "201":
+          description: Election created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Election"
+
+  /elections/{id}:
+    get:
+      operationId: getElection
+      tags: [elections]
+      summary: Get election by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Election
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Election"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateElection
+      tags: [elections]
+      summary: Update election
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ElectionPatch"
+      responses:
+        "200":
+          description: Updated election
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Election"
+        "404":
+          description: Not found
+
+  /elections/{id}/results:
+    get:
+      operationId: getElectionResults
+      tags: [elections]
+      summary: Get live vote tallies for an election
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Election results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ElectionResults"
+        "404":
+          description: Not found
+
+  /elections/{id}/summary:
+    get:
+      operationId: getElectionSummary
+      tags: [elections]
+      summary: Get summary stats for an election
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Election summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ElectionSummary"
+        "404":
+          description: Not found
+
+  /elections/{id}/votes:
+    delete:
+      operationId: resetElectionVotes
+      tags: [elections]
+      summary: Reset all votes for an election (admin only, requires PIN)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PinInput"
+      responses:
+        "200":
+          description: Votes reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          description: Invalid PIN
+        "404":
+          description: Not found
+
+  # ─── Categories ──────────────────────────────────────────────────────────────
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List categories, optionally filtered by election
+      parameters:
+        - name: electionId
+          in: query
+          required: false
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a voting category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          description: Not found
+
+  # ─── Candidates ──────────────────────────────────────────────────────────────
+
+  /candidates:
+    get:
+      operationId: listCandidates
+      tags: [candidates]
+      summary: List candidates, optionally filtered by category
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+    post:
+      operationId: createCandidate
+      tags: [candidates]
+      summary: Create a candidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CandidateInput"
+      responses:
+        "201":
+          description: Candidate created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/{id}:
+    patch:
+      operationId: updateCandidate
+      tags: [candidates]
+      summary: Update a candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CandidatePatch"
+      responses:
+        "200":
+          description: Updated candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteCandidate
+      tags: [candidates]
+      summary: Delete a candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          description: Not found
+
+  # ─── Ballot ──────────────────────────────────────────────────────────────────
+
+  /ballot:
+    post:
+      operationId: submitBallot
+      tags: [ballot]
+      summary: Submit a voter's ballot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BallotInput"
+      responses:
+        "201":
+          description: Ballot submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BallotResult"
+        "400":
+          description: Invalid ballot (already voted or election not active)
+
+  # ─── Kiosk ───────────────────────────────────────────────────────────────────
+
+  /kiosk:
+    get:
+      operationId: getKioskState
+      tags: [kiosk]
+      summary: Get current kiosk state
+      responses:
+        "200":
+          description: Kiosk state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KioskState"
+    patch:
+      operationId: setKioskElection
+      tags: [kiosk]
+      summary: Set the active election for the kiosk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KioskSetup"
+      responses:
+        "200":
+          description: Kiosk updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KioskState"
+
+  /kiosk/lock:
+    post:
+      operationId: lockKiosk
+      tags: [kiosk]
+      summary: Lock the kiosk screen after ballot submission
+      responses:
+        "200":
+          description: Kiosk locked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KioskState"
+
+  /kiosk/unlock:
+    post:
+      operationId: unlockKiosk
+      tags: [kiosk]
+      summary: Unlock the kiosk for the next voter (requires PIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnlockInput"
+      responses:
+        "200":
+          description: Kiosk unlocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KioskState"
+        "401":
+          description: Invalid PIN
+
+  # ─── Admin ───────────────────────────────────────────────────────────────────
+
+  /admin/verify:
+    post:
+      operationId: verifyAdmin
+      tags: [admin]
+      summary: Verify admin PIN and get session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCredentials"
+      responses:
+        "200":
+          description: Admin session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Invalid PIN
+
+  /admin/pin:
+    post:
+      operationId: changeAdminPin
+      tags: [admin]
+      summary: Change the admin PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PinChange"
+      responses:
+        "200":
+          description: PIN changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          description: Invalid current PIN
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ─── Elections ─────────────────────────────────────────────────────────────
+
+    Election:
+      type: object
+      required: [id, name, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: number
+        name:
+          type: string
+        status:
+          type: string
+          enum: [draft, active, paused, completed]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ElectionInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum: [draft, active, paused, completed]
+          default: draft
+
+    ElectionPatch:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum: [draft, active, paused, completed]
+
+    ElectionResults:
+      type: object
+      required: [electionId, electionName, categories]
+      properties:
+        electionId:
+          type: number
+        electionName:
+          type: string
+        totalVoters:
+          type: number
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryResult"
+
+    CategoryResult:
+      type: object
+      required: [categoryId, categoryName, totalVotes, candidates]
+      properties:
+        categoryId:
+          type: number
+        categoryName:
+          type: string
+        totalVotes:
+          type: number
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/CandidateResult"
+
+    CandidateResult:
+      type: object
+      required: [candidateId, candidateName, classSection, voteCount, percentage]
+      properties:
+        candidateId:
+          type: number
+        candidateName:
+          type: string
+        classSection:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+        partyLogoUrl:
+          type: ["string", "null"]
+        voteCount:
+          type: number
+        percentage:
+          type: number
+
+    ElectionSummary:
+      type: object
+      required: [electionId, electionName, status, totalCategories, totalCandidates, totalVoters, categorySummaries]
+      properties:
+        electionId:
+          type: number
+        electionName:
+          type: string
+        status:
+          type: string
+        totalCategories:
+          type: number
+        totalCandidates:
+          type: number
+        totalVoters:
+          type: number
+        categorySummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySummary"
+
+    CategorySummary:
+      type: object
+      required: [categoryId, categoryName, totalVotes, leadingCandidate]
+      properties:
+        categoryId:
+          type: number
+        categoryName:
+          type: string
+        totalVotes:
+          type: number
+        leadingCandidate:
+          type: ["string", "null"]
+
+    # ─── Categories ────────────────────────────────────────────────────────────
+
+    Category:
+      type: object
+      required: [id, electionId, name, createdAt]
+      properties:
+        id:
+          type: number
+        electionId:
+          type: number
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CategoryInput:
+      type: object
+      required: [electionId, name]
+      properties:
+        electionId:
+          type: number
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+
+    # ─── Candidates ────────────────────────────────────────────────────────────
+
+    Candidate:
+      type: object
+      required: [id, categoryId, name, classSection, createdAt]
+      properties:
+        id:
+          type: number
+        categoryId:
+          type: number
+        name:
+          type: string
+        classSection:
+          type: string
+        manifesto:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        partyLogoUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CandidateInput:
+      type: object
+      required: [categoryId, name, classSection]
+      properties:
+        categoryId:
+          type: number
+        name:
+          type: string
+          minLength: 1
+        classSection:
+          type: string
+          minLength: 1
+        manifesto:
+          type: string
+        photoUrl:
+          type: string
+        partyLogoUrl:
+          type: string
+
+    CandidatePatch:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        classSection:
+          type: string
+        manifesto:
+          type: string
+        photoUrl:
+          type: string
+        partyLogoUrl:
+          type: string
+
+    # ─── Ballot ────────────────────────────────────────────────────────────────
+
+    BallotInput:
+      type: object
+      required: [electionId, sessionToken, votes]
+      properties:
+        electionId:
+          type: number
+        sessionToken:
+          type: string
+        votes:
+          type: array
+          items:
+            $ref: "#/components/schemas/VoteItem"
+
+    VoteItem:
+      type: object
+      required: [categoryId, candidateId]
+      properties:
+        categoryId:
+          type: number
+        candidateId:
+          type: number
+
+    BallotResult:
+      type: object
+      required: [success, message, sessionToken]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        sessionToken:
+          type: string
+
+    # ─── Kiosk ─────────────────────────────────────────────────────────────────
+
+    KioskState:
+      type: object
+      required: [isLocked, activeElectionId, activeElectionName, activeElectionStatus]
+      properties:
+        isLocked:
+          type: boolean
+        activeElectionId:
+          type: ["number", "null"]
+        activeElectionName:
+          type: ["string", "null"]
+        activeElectionStatus:
+          type: ["string", "null"]
+        lockedAt:
+          type: ["string", "null"]
+
+    UnlockInput:
+      type: object
+      required: [pin]
+      properties:
+        pin:
+          type: string
+
+    KioskSetup:
+      type: object
+      required: [electionId]
+      properties:
+        electionId:
+          type: ["number", "null"]
+
+    # ─── Admin ─────────────────────────────────────────────────────────────────
+
+    AdminCredentials:
+      type: object
+      required: [pin]
+      properties:
+        pin:
+          type: string
+
+    AdminSession:
+      type: object
+      required: [token, expiresAt]
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+
+    PinChange:
+      type: object
+      required: [currentPin, newPin]
+      properties:
+        currentPin:
+          type: string
+        newPin:
+          type: string
+          minLength: 4
+
+    PinInput:
+      type: object
+      required: [pin]
+      properties:
+        pin:
+          type: string
+
+    # ─── Shared ────────────────────────────────────────────────────────────────
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string

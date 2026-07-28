@@ -1,0 +1,30 @@
+Create a complete, responsive web application for an intra-school/college election system tailored for Sukoon Edu Village. The app requires two main interfaces: an Admin Panel and a Voter Screen. The system must operate on a "continuous physical kiosk" model, meaning voters vote one after another on the same device without needing individual user login IDs.
+Use Python (Flask or Fastapi) for the backend, SQLAlchemy for data storage (SQLite is fine), and Tailwind CSS for a clean, modern, and accessible frontend UI.
+1. Core Architecture & Voting Workflow (No Login Required)
+•	Kiosk Flow: The voter screen is always open. A voter walks up, casts their ballot across all available election categories, and clicks "Submit".
+•	Ballot Locking: Once submitted, the voter screen immediately locks, showing a success message ("Thank you for voting! Please step away.").
+•	Next Voter Reset: The screen remains locked until an admin/session manager enters a quick PIN or clicks a secure "Ready next vote" button, which instantly resets the screen for the next voter.
+2. Admin Panel Features (Password/PIN Protected)
+The admin panel needs super-facilities to manage the entire election lifecycle:
+•	Create Election: Set the election name (e.g., "Student Council 2026") and toggle its status (Draft, Active, Paused, Completed).
+•	Manage Categories: Create distinct voting categories within an election (e.g., Head Boy, Head Girl, Sports Captain, Cultural Secretary).
+•	Manage Candidates: Add candidates to specific categories. Fields must include Candidate Name, Class/Section, and Manifesto short text.
+•	Media Uploads: Provide file upload inputs to upload a Candidate Photo and a Party Logo for every candidate. Store these securely and display them beautifully on the ballot.
+•	Live Dashboard & Controls:
+o	View live, real-time vote tallies per category.
+o	A prominent "Next Voter" reset button to unlock the voter screen.
+o	A "Reset Election" button to clear all votes if needed.
+3. Voter Screen UI/UX
+•	Visual Ballot: A clean, step-by-step or single-page scrolling interface displaying all categories.
+•	Candidate Cards: Each candidate must be displayed in a prominent card featuring their uploaded photo, party logo, name, and details.
+•	Voting Action: Large, unmistakable "Vote" checkboxes or radio buttons. A voter can select only one candidate per category.
+•	Confirmation: A final "Submit Ballot" confirmation modal to prevent accidental submissions.
+4. Design & Polish
+•	Theme the app with a community-centric, professional aesthetic fitting for an educational village (clean greens, blues, and whites).
+•	Ensure the app is fully responsive and optimized to run flawlessly on a tablet, laptop, or desktop kiosk setup.
+•	Include mock placeholder data for one active election, three categories, and two candidates per category if no database exists yet, so the app is instantly testable.
+________________________________________
+To make this app even better for Sukoon Edu Village, let me know if you would like to add:
+•	An automated receipt or slip generator that displays on the screen for verification?
+•	A voter roll checklist in the admin panel to cross off student names manually before unlocking the screen?
+•	An export feature to download final election results as an Excel or PDF file?
