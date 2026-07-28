@@ -47,38 +47,41 @@
 }
 
 :root {
-  --background: 140 20% 98%;
-  --foreground: 220 30% 15%;
+  /* Palette extracted from the Sukoon banner:
+     cream bg #EEF2E0, dark navy #1C3557, teal-green #3B8B7A,
+     wave-blue #27789A, lime-green #8DC63F                    */
+  --background: 84 30% 94%;          /* cream parchment         */
+  --foreground: 213 50% 18%;         /* dark navy               */
 
   --card: 0 0% 100%;
-  --card-foreground: 220 30% 15%;
+  --card-foreground: 213 50% 18%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 220 30% 15%;
+  --popover-foreground: 213 50% 18%;
 
-  --primary: 153 60% 35%; /* Trust Green */
+  --primary: 213 50% 25%;            /* deep navy – buttons/headings */
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 215 80% 45%; /* Civic Blue */
+  --secondary: 170 42% 38%;          /* teal-green accent       */
   --secondary-foreground: 0 0% 100%;
 
-  --muted: 140 10% 92%;
-  --muted-foreground: 140 10% 40%;
+  --muted: 84 20% 88%;
+  --muted-foreground: 213 25% 42%;
 
-  --accent: 153 60% 92%;
-  --accent-foreground: 153 60% 25%;
+  --accent: 87 45% 87%;              /* lime-green tint         */
+  --accent-foreground: 87 55% 22%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 140 15% 85%;
-  --input: 140 15% 85%;
-  --ring: 153 60% 35%;
+  --border: 84 18% 82%;
+  --input: 84 18% 82%;
+  --ring: 213 50% 35%;
 
   --app-font-sans: 'Outfit', sans-serif;
   --app-font-serif: 'Fraunces', serif;
   --app-font-mono: 'Menlo', monospace;
-  --radius: 0.75rem; 
+  --radius: 0.75rem;
 }
 
 .dark {
