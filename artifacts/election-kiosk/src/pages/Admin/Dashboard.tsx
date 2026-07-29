@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useGetKioskState, useGetElectionSummary, useUnlockKiosk, useResetElectionVotes, useListElections, useSetKioskElection } from '@workspace/api-client-react';
+import { useGetKioskState, useGetElectionSummary, useUnlockKiosk, useResetElectionVotes, useListElections, useSetKioskElection, getGetElectionSummaryQueryKey } from '@workspace/api-client-react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ export default function Dashboard() {
   const { data: kioskState, refetch: refetchKiosk } = useGetKioskState();
   const { data: elections } = useListElections();
   const { data: summary } = useGetElectionSummary(kioskState?.activeElectionId || 0, { 
-    query: { enabled: !!kioskState?.activeElectionId, refetchInterval: 5000 } 
+    query: { queryKey: getGetElectionSummaryQueryKey(kioskState?.activeElectionId || 0), enabled: !!kioskState?.activeElectionId, refetchInterval: 5000 } 
   });
   
   const setKioskElection = useSetKioskElection();

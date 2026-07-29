@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRoute, Link } from 'wouter';
-import { useGetElectionResults } from '@workspace/api-client-react';
+import { useGetElectionResults, getGetElectionResultsQueryKey } from '@workspace/api-client-react';
 import { AdminLayout } from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 export default function ResultsView() {
   const [match, params] = useRoute('/admin/elections/:id/results');
   const id = parseInt(params?.id || "0");
-  const { data: results, isLoading } = useGetElectionResults(id, { query: { enabled: !!id, refetchInterval: 5000 } });
+  const { data: results, isLoading } = useGetElectionResults(id, { query: { queryKey: getGetElectionResultsQueryKey(id), enabled: !!id, refetchInterval: 5000 } });
 
   if (isLoading) return <AdminLayout><div className="p-12 text-center animate-pulse text-lg font-serif">Loading Live Results...</div></AdminLayout>;
   if (!results) return <AdminLayout><div className="p-12 text-center text-muted-foreground text-lg">Results not found.</div></AdminLayout>;

@@ -47,7 +47,7 @@ function CandidateItem({ candidate, onEdit, onDelete }: any) {
 
 function CategoryCard({ category, electionId }: any) {
   const queryClient = useQueryClient();
-  const { data: candidates } = useListCandidates({ categoryId: category.id }, { query: { enabled: !!category.id } });
+  const { data: candidates } = useListCandidates({ categoryId: category.id }, { query: { queryKey: getListCandidatesQueryKey({ categoryId: category.id }), enabled: !!category.id } });
   const deleteCategory = useDeleteCategory();
   const deleteCandidate = useDeleteCandidate();
   
@@ -218,8 +218,8 @@ export default function ElectionDetail() {
   const id = parseInt(params?.id || "0");
   const queryClient = useQueryClient();
 
-  const { data: election, isLoading: loadingElection } = useGetElection(id, { query: { enabled: !!id } });
-  const { data: categories } = useListCategories({ electionId: id }, { query: { enabled: !!id } });
+  const { data: election, isLoading: loadingElection } = useGetElection(id, { query: { queryKey: getGetElectionQueryKey(id), enabled: !!id } });
+  const { data: categories } = useListCategories({ electionId: id }, { query: { queryKey: getListCategoriesQueryKey({ electionId: id }), enabled: !!id } });
   
   const updateElection = useUpdateElection();
   const createCategory = useCreateCategory();

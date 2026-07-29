@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useGetKioskState, useListCategories, useListCandidates, useSubmitBallot, useLockKiosk } from '@workspace/api-client-react';
+import { useGetKioskState, useListCategories, useListCandidates, useSubmitBallot, useLockKiosk, getGetKioskStateQueryKey, getListCategoriesQueryKey, getListCandidatesQueryKey } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,7 +8,7 @@ import { CheckCircle2, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 
 function CategoryGroup({ categoryId, categoryName, selectedCandidateId, onSelect }: any) {
-  const { data: candidates, isLoading } = useListCandidates({ categoryId }, { query: { enabled: !!categoryId } });
+  const { data: candidates, isLoading } = useListCandidates({ categoryId }, { query: { queryKey: getListCandidatesQueryKey({ categoryId }), enabled: !!categoryId } });
 
   if (isLoading) return <div className="p-6 text-center text-muted-foreground animate-pulse">Loading candidates...</div>;
   if (!candidates?.length) return null;
@@ -79,7 +79,7 @@ function CategoryGroup({ categoryId, categoryName, selectedCandidateId, onSelect
 }
 
 export default function VoterScreen() {
-  const { data: kioskState } = useGetKioskState({ query: { refetchInterval: 3000 } });
+  const { data: kioskState } = useGetKioskState({ query: { queryKey: getGetKioskStateQueryKey(), refetchInterval: 3000 } });
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [votes, setVotes] = useState<Record<number, number>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -89,7 +89,7 @@ export default function VoterScreen() {
 
   const { data: categories } = useListCategories(
     { electionId: kioskState?.activeElectionId || 0 },
-    { query: { enabled: !kioskState?.isLocked && !!kioskState?.activeElectionId } }
+    { query: { queryKey: getListCategoriesQueryKey({ electionId: kioskState?.activeElectionId || 0 }), enabled: !kioskState?.isLocked && !!kioskState?.activeElectionId } }
   );
 
   useEffect(() => {
@@ -157,7 +157,7 @@ export default function VoterScreen() {
         onSuccess: () => {
           toast.success('Ballot submitted successfully');
           setConfirmOpen(false);
-          lockKiosk.mutate({});
+          lockKiosk.mutate(undefined as unknown as void);
         },
         onError: (err) => {
           toast.error('Failed to submit ballot');
