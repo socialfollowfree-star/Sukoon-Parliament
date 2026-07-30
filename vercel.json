@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "artifacts/api-server": false,
+      "lib": false,
+      "scripts": false
+    }
+  },
+  "buildCommand": "cd artifacts/election-kiosk && npx vite build --config vite.config.ts",
+  "outputDirectory": "artifacts/election-kiosk/dist/public",
+  "installCommand": "npm install -g pnpm && pnpm install --no-frozen-lockfile",
+  "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ]
+}

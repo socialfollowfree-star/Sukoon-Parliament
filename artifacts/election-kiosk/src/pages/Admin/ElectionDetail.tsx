@@ -155,7 +155,16 @@ function CandidateDialog({ open, onOpenChange, categoryId, initial, onSuccess }:
 
   const handleSave = () => {
     if (!name || !classSection) return;
-    const payload = { name, classSection, manifesto, photoUrl, partyLogoUrl, categoryId };
+    // Zod schema uses .optional() which accepts string|undefined but NOT null.
+    // State is initialised as null when no file is chosen, so convert to undefined.
+    const payload = {
+      name,
+      classSection,
+      manifesto: manifesto || undefined,
+      photoUrl: photoUrl ?? undefined,
+      partyLogoUrl: partyLogoUrl ?? undefined,
+      categoryId,
+    };
     
     if (initial?.id) {
       updateCandidate.mutate({ id: initial.id, data: payload }, {

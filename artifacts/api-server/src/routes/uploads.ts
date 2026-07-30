@@ -1,11 +1,14 @@
+// @ts-ignore: express types may not be installed in the artifacts environment
 import { Router, type IRouter } from "express";
 import multer from "multer";
 import path from "path";
 import { randomUUID } from "crypto";
 import { fileURLToPath } from "url";
+import fs from "fs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const UPLOADS_DIR = path.resolve(__dirname, "..", "..", "uploads");
+const UPLOADS_DIR = path.resolve(process.cwd(), "uploads");
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
